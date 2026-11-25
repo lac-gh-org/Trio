@@ -96,14 +96,6 @@ extension Home.RootView {
             }
         }
 
-        let smbScheduleString = latestOverride
-            .smbIsScheduledOff && ((latestOverride.start?.stringValue ?? "") != (latestOverride.end?.stringValue ?? ""))
-            ? " \(formatTimeRange(start: latestOverride.start?.stringValue, end: latestOverride.end?.stringValue))"
-            : ""
-
-        let smbToggleString = latestOverride.smbIsOff || latestOverride
-            .smbIsScheduledOff ? String(localized: "SMBs Off\(smbScheduleString)") : ""
-
         var smbMinuteLabel = (text: "", spoken: "")
         var uamMinuteLabel = (text: "", spoken: "")
 
@@ -129,7 +121,7 @@ extension Home.RootView {
             }
         }
 
-        let otherComponents = [percentString, targetString, smbToggleString]
+        let otherComponents = [percentString, targetString, latestOverride.smbOffText]
         let components = ([durationLabel.text] + otherComponents + [smbMinuteLabel.text, uamMinuteLabel.text])
             .filter { !$0.isEmpty }
         let spokenComponents = ([durationLabel.spoken] + otherComponents + [smbMinuteLabel.spoken, uamMinuteLabel.spoken])
@@ -646,6 +638,7 @@ extension Home.RootView {
             pumpTimeMismatch: state.pumpStatusBadgeImage != nil,
             lastGlucoseDate: state.glucoseFromPersistence.last?.date,
             maxIOB: state.maxIOB,
+            tidepoolLoginRequired: state.tidepoolLoginRequired,
             hasUnacknowledgedReleaseNotes: releaseNotesService.hasUnacknowledgedNotes,
             dosingMode: state.dosingMode,
             now: state.timerDate
@@ -741,6 +734,15 @@ extension Home.RootView {
             ) {
                 openMaxIOBSetting()
             }
+        case .tidepoolLoginRequired:
+            panelBanner(
+                systemImage: "icloud.slash.fill",
+                title: String(localized: "Tidepool Login Required"),
+                subtitle: String(localized: "Uploads to Tidepool are paused. Tap to log in."),
+                tint: .orange
+            ) {
+                openTidepoolSetting()
+            }
         case .whatsNew:
             panelBanner(
                 systemImage: "sparkles",
@@ -782,6 +784,11 @@ extension Home.RootView {
             screen: .unitsAndLimits,
             scrollLabel: "Maximum Insulin on Board (IOB)".localized
         ))
+    }
+
+    func openTidepoolSetting() {
+        selectedTab = 3
+        settingsPath.append(SearchResultTarget(screen: .tidepoolConfig, scrollLabel: "Tidepool Integration".localized))
     }
 
     /// Bottom-anchored fixed zone: adjustment/bolus panel above the stats banner.
